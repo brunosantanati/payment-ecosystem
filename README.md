@@ -177,6 +177,7 @@ docker exec -it payment-postgres psql -U payout_user -d payout_db
 \d payout_requests
 
 # check table content
+\x
 SELECT
     payout_id,
     status,
@@ -185,4 +186,6 @@ SELECT
     version
 FROM payout_requests
 ORDER BY created_at DESC;
+
+\quit
 ```
