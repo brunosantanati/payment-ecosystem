@@ -1,4 +1,4 @@
-package com.bruno.santana.payout_service.messaging;
+package com.bruno.santana.payout_service.integration;
 
 import com.bruno.santana.payout_service.domain.PayoutStatus;
 import com.bruno.santana.payout_service.gateway.WpapPayoutGatewayClient;

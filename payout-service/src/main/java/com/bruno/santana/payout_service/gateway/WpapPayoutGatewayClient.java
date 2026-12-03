@@ -25,7 +25,7 @@ public class WpapPayoutGatewayClient implements PayoutGatewayClient {
         P2aStatusUpdateRequest requestBody = new P2aStatusUpdateRequest(
                 command.payoutId(),
                 "PAYOUT_APPROVED",
-                null
+                "Payout command accepted by payout-service"
         );
 
         log.info("Chamando P2A POST /webhooks/p2a/status-updates | payoutId={} | correlationId={}",
