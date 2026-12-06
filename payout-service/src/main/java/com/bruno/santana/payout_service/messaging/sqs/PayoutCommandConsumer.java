@@ -1,4 +1,4 @@
-package com.bruno.santana.payout_service.messaging;
+package com.bruno.santana.payout_service.messaging.sqs;
 
 import com.bruno.santana.payout_service.exception.NonRetryablePayoutException;
 import com.bruno.santana.payout_service.service.PayoutProcessingService;

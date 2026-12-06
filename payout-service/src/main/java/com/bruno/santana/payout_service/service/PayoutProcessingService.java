@@ -3,20 +3,18 @@ package com.bruno.santana.payout_service.service;
 import com.bruno.santana.payout_service.domain.PayoutRequest;
 import com.bruno.santana.payout_service.domain.PayoutStatus;
 import com.bruno.santana.payout_service.gateway.PayoutGatewayClient;
-import com.bruno.santana.payout_service.messaging.PayoutCommandMessage;
+import com.bruno.santana.payout_service.messaging.sqs.PayoutCommandMessage;
 import com.bruno.santana.payout_service.repository.PayoutRequestRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
+@Slf4j
 @Service
 public class PayoutProcessingService {
-
-    private static final Logger log = LoggerFactory.getLogger(PayoutProcessingService.class);
 
     private final PayoutRequestRepository repository;
     private final PayoutGatewayClient gatewayClient;

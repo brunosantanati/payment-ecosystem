@@ -26,6 +26,16 @@ spring:
           message-visibility: 60s
       region:
         static: us-east-1
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: payout-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
+      properties:
+        schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8085}
+        specific.avro.reader: true
 
 app:
   sqs:
@@ -35,3 +45,6 @@ app:
     base-url: ${APP_P2A_BASE_URL:http://localhost:8080}
     connect-timeout: 5s
     read-timeout: 10s
+  kafka:
+    topics:
+      payout-status: p2a.payout.status-updates

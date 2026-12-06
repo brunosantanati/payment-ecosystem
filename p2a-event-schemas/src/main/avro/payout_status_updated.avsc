@@ -1,0 +1,37 @@
+{
+  "type": "record",
+  "name": "PayoutStatusUpdatedEvent",
+  "namespace": "com.bruno.santana.p2a.messaging.avro",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": {
+        "type": "string",
+        "logicalType": "uuid"
+      }
+    },
+    {
+      "name": "payoutId",
+      "type": "string"
+    },
+    {
+      "name": "status",
+      "type": "com.bruno.santana.p2a.messaging.avro.PayoutStatus"
+    },
+    {
+      "name": "reason",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null
+    },
+    {
+      "name": "occurredAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      }
+    }
+  ]
+}

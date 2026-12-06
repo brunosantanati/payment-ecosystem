@@ -9,7 +9,7 @@ import au.com.dius.pact.core.model.PactSpecVersion;
 import au.com.dius.pact.core.model.RequestResponsePact;
 import au.com.dius.pact.core.model.annotations.Pact;
 import com.bruno.santana.payout_service.gateway.WpapPayoutGatewayClient;
-import com.bruno.santana.payout_service.messaging.PayoutCommandMessage;
+import com.bruno.santana.payout_service.messaging.sqs.PayoutCommandMessage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.http.HttpHeaders;

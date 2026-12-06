@@ -1,7 +1,7 @@
 package com.bruno.santana.payout_service.gateway;
 
 import com.bruno.santana.payout_service.exception.NonRetryablePayoutException;
-import com.bruno.santana.payout_service.messaging.PayoutCommandMessage;
+import com.bruno.santana.payout_service.messaging.sqs.PayoutCommandMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatusCode;

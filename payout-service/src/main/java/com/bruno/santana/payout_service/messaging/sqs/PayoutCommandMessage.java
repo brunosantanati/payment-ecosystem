@@ -1,4 +1,4 @@
-package com.bruno.santana.payout_service.messaging;
+package com.bruno.santana.payout_service.messaging.sqs;
 
 import java.math.BigDecimal;
 

@@ -1,6 +1,6 @@
 package com.bruno.santana.p2a.api.dto;
 
-import com.bruno.santana.p2a.domain.PayoutStatus;
+import com.bruno.santana.p2a.messaging.avro.PayoutStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 

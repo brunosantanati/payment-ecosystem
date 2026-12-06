@@ -1,0 +1,13 @@
+{
+  "type": "enum",
+  "name": "PayoutStatus",
+  "namespace": "com.bruno.santana.p2a.messaging.avro",
+  "symbols": [
+    "UNKNOWN",
+    "PAYOUT_RECEIVED",
+    "PAYOUT_REJECTED",
+    "PAYOUT_APPROVED",
+    "PAYOUT_RETURNED"
+  ],
+  "default": "UNKNOWN"
+}

@@ -23,6 +23,24 @@ services:
       timeout: 5s
       retries: 5
 
+  schema-registry:
+    image: confluentinc/cp-schema-registry:7.7.1
+    container_name: payment-schema-registry
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - "8085:8085"
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: PLAINTEXT://kafka:29092
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8085
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f http://localhost:8085/subjects || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
     container_name: payment-kafka-ui
@@ -34,6 +52,7 @@ services:
     environment:
       KAFKA_CLUSTERS_0_NAME: local-payment-cluster
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      KAFKA_CLUSTERS_0_SCHEMAREGISTRY: http://schema-registry:8085
 
   postgres:
     image: postgres:16-alpine
@@ -64,6 +83,7 @@ services:
       - "8080:8080"
     environment:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      SPRING_KAFKA_PRODUCER_PROPERTIES_SCHEMA_REGISTRY_URL: http://schema-registry:8085
 
   payout-service:
     build:
@@ -72,6 +92,10 @@ services:
     container_name: payout-service
     depends_on:
       postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      schema-registry:
         condition: service_healthy
       p2a:
         condition: service_started
@@ -83,6 +107,8 @@ services:
       SPRING_DATASOURCE_USERNAME: payout_user
       SPRING_DATASOURCE_PASSWORD: payout_pass
       APP_P2A_BASE_URL: http://p2a:8080
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      SPRING_KAFKA_CONSUMER_PROPERTIES_SCHEMA_REGISTRY_URL: http://schema-registry:8085
       AWS_REGION: us-east-1
       # Monta suas credenciais AWS locais para o @SqsListener ler a fila real da AWS
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}

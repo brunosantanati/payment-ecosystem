@@ -38,10 +38,7 @@ docker logs p2a-service --tail 25
 docker compose down
 
 ##### TEST APPLICATION LOCALLY
-curl -i -X POST http://localhost:8080/webhooks/p2a/status-updates -H "Content-Type: application/json" -d '{"payoutId":"pay_987654321","status":"PAYOUT_APPROVED","reason":null}'
-
-##### CHECK MESSAGES USING KAFKA UI
-http://localhost:8090
+curl -i -X POST http://localhost:8080/webhooks/p2a/status-updates -H "Content-Type: application/json" -d '{"payoutId":"pay_987654321","status":"PAYOUT_APPROVED","reason":"any reason"}'
 
 ##### CONFIGURE AWS CREDENTIALS (ACCESS KEY, SECRET KEY, REGION) AND VERIFY ACTIVE IDENTITY
 aws configure
@@ -188,4 +185,18 @@ FROM payout_requests
 ORDER BY created_at DESC;
 
 \quit
+
+##### EXECUTE ONLY P2A LOCALLY VIA INTELLIJ
+
+docker compose up -d kafka schema-registry kafka-ui
+
+##### EXECUTE ONLY P2A + PAYOUT-SERVICE LOCALLY VIA INTELLIJ
+
+docker compose up -d kafka schema-registry kafka-ui postgres
+
+##### URLS
+# Kafka UI
+http://localhost:8090
+# Schema Registry
+http://localhost:8085/subjects
 ```

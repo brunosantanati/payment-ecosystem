@@ -3,7 +3,7 @@ package com.bruno.santana.payout_service.integration;
 import com.bruno.santana.payout_service.domain.PayoutStatus;
 import com.bruno.santana.payout_service.exception.NonRetryablePayoutException;
 import com.bruno.santana.payout_service.gateway.PayoutGatewayClient;
-import com.bruno.santana.payout_service.messaging.PayoutCommandMessage;
+import com.bruno.santana.payout_service.messaging.sqs.PayoutCommandMessage;
 import com.bruno.santana.payout_service.repository.PayoutRequestRepository;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
 import io.awspring.cloud.sqs.listener.MessageListenerContainerRegistry;

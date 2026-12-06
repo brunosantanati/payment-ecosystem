@@ -1,4 +1,4 @@
-package com.bruno.santana.payout_service.messaging;
+package com.bruno.santana.payout_service.messaging.sqs;
 
 import io.awspring.cloud.sqs.operations.SqsTemplate;
 import org.springframework.beans.factory.annotation.Value;

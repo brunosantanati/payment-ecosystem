@@ -1,16 +1,14 @@
 package com.bruno.santana.p2a.messaging;
 
-import com.bruno.santana.p2a.messaging.event.PayoutStatusUpdatedEvent;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.bruno.santana.p2a.messaging.avro.PayoutStatusUpdatedEvent;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 public class PayoutStatusProducer {
-
-    private static final Logger log = LoggerFactory.getLogger(PayoutStatusProducer.class);
 
     private final KafkaTemplate<String, PayoutStatusUpdatedEvent> kafkaTemplate;
     private final String topicName;
@@ -23,17 +21,17 @@ public class PayoutStatusProducer {
     }
 
     public void publish(PayoutStatusUpdatedEvent event) {
-        kafkaTemplate.send(topicName, event.payoutId(), event)
+        kafkaTemplate.send(topicName, event.getPayoutId(), event)
                 .whenComplete((result, ex) -> {
                     if (ex != null) {
-                        log.error("Falha ao publicar evento {} para payoutId={}", event.eventId(), event.payoutId(), ex);
+                        log.error("Falha ao publicar evento {} para payoutId={}", event.getEventId(), event.getPayoutId(), ex);
                     } else {
                         log.info("Evento publicado | topic={} | partition={} | offset={} | payoutId={} | status={}",
                                 result.getRecordMetadata().topic(),
                                 result.getRecordMetadata().partition(),
                                 result.getRecordMetadata().offset(),
-                                event.payoutId(),
-                                event.status());
+                                event.getPayoutId(),
+                                event.getStatus());
                     }
                 });
     }
