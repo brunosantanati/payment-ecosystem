@@ -2,49 +2,63 @@ package com.bruno.santana.payout_service.gateway;
 
 import com.bruno.santana.payout_service.exception.NonRetryablePayoutException;
 import com.bruno.santana.payout_service.messaging.sqs.PayoutCommandMessage;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.retry.Retry;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+@Slf4j
 @Component
 public class WpapPayoutGatewayClient implements PayoutGatewayClient {
 
-    private static final Logger log = LoggerFactory.getLogger(WpapPayoutGatewayClient.class);
-
     private final RestClient p2aRestClient;
+    private final CircuitBreaker p2aCircuitBreaker;
+    private final Retry p2aRetry;
 
-    public WpapPayoutGatewayClient(RestClient p2aRestClient) {
+    public WpapPayoutGatewayClient(
+            RestClient p2aRestClient,
+            CircuitBreaker p2aCircuitBreaker,
+            Retry p2aRetry) {
         this.p2aRestClient = p2aRestClient;
+        this.p2aCircuitBreaker = p2aCircuitBreaker;
+        this.p2aRetry = p2aRetry;
     }
 
-    // Ponto único de integração externa: fácil de anotar com @CircuitBreaker e @Retry (Resilience4j) no futuro
     @Override
     public void sendToP2a(PayoutCommandMessage command) {
-        P2aStatusUpdateRequest requestBody = new P2aStatusUpdateRequest(
-                command.payoutId(),
-                "PAYOUT_APPROVED",
-                "Payout command accepted by payout-service"
+        Runnable executePost = () -> {
+            P2aStatusUpdateRequest requestBody = new P2aStatusUpdateRequest(
+                    command.payoutId(),
+                    "PAYOUT_APPROVED",
+                    "Payout command accepted by payout-service"
+            );
+
+            log.info("Chamando P2A POST /webhooks/p2a/status-updates | payoutId={} | correlationId={}",
+                    command.payoutId(), command.correlationId());
+
+            p2aRestClient.post()
+                    .uri("/webhooks/p2a/status-updates")
+                    .header("X-Correlation-Id", command.correlationId())
+                    .body(requestBody)
+                    .retrieve()
+                    .onStatus(HttpStatusCode::is4xxClientError, (req, res) -> {
+                        throw new NonRetryablePayoutException(
+                                "P2A rejeitou a requisição com HTTP " + res.getStatusCode().value()
+                        );
+                    })
+                    .toBodilessEntity();
+
+            log.info("P2A respondeu com sucesso (202 Accepted) | payoutId={}", command.payoutId());
+        };
+
+        // CircuitBreaker por dentro (contabiliza cada tentativa) e Retry por fora (300ms de backoff)
+        Runnable resilientCall = Retry.decorateRunnable(
+                p2aRetry,
+                CircuitBreaker.decorateRunnable(p2aCircuitBreaker, executePost)
         );
 
-        log.info("Chamando P2A POST /webhooks/p2a/status-updates | payoutId={} | correlationId={}",
-                command.payoutId(), command.correlationId());
-
-        p2aRestClient.post()
-                .uri("/webhooks/p2a/status-updates")
-                .header("X-Correlation-Id", command.correlationId())
-                .body(requestBody)
-                .retrieve()
-                // Erros 4xx (ex: 400 Bad Request de validação no @Valid do P2aWebhookController) não adianta retentar
-                .onStatus(HttpStatusCode::is4xxClientError, (req, res) -> {
-                    throw new NonRetryablePayoutException(
-                            "P2A rejeitou a requisição com HTTP " + res.getStatusCode().value()
-                    );
-                })
-                // Erros 5xx lançam RestClientResponseException (RuntimeException) -> SQS faz retry com backoff/visibility
-                .toBodilessEntity();
-
-        log.info("P2A respondeu com sucesso (202 Accepted) | payoutId={}", command.payoutId());
+        resilientCall.run();
     }
 }

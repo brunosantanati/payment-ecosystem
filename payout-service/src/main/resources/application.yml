@@ -43,8 +43,19 @@ app:
     payout-commands-dlq: payment-ecosystem-payout-commands-dlq
   p2a:
     base-url: ${APP_P2A_BASE_URL:http://localhost:8080}
-    connect-timeout: 5s
-    read-timeout: 10s
+    connect-timeout: 2s
+    read-timeout: 3s
+    max-total-connections: 100
+    max-per-route: 20
+    resilience:
+      retry:
+        max-attempts: 2
+        wait-duration: 300ms
+      cb:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50.0
+        wait-duration-in-open-state: 15s
   kafka:
     topics:
       payout-status: p2a.payout.status-updates

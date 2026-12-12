@@ -15,6 +15,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.retry.Retry;
 
 import java.math.BigDecimal;
 import java.util.Map;
@@ -51,7 +53,11 @@ class WpapPayoutGatewayClientPactTest {
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .build();
 
-        WpapPayoutGatewayClient client = new WpapPayoutGatewayClient(restClient);
+        WpapPayoutGatewayClient client = new WpapPayoutGatewayClient(
+                restClient,
+                CircuitBreaker.ofDefaults("p2aGateway"),
+                Retry.ofDefaults("p2aGateway")
+        );
 
         PayoutCommandMessage command = new PayoutCommandMessage(
                 "pay_pact_001",
